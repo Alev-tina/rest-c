@@ -182,6 +182,8 @@ namespace Auth {
                 res.status = 400; o.str("error", "Password too short");
             } else if (db_run("UPDATE users SET password=? WHERE username=?;",
                               {hash_password(np), target})) {
+                db_run("DELETE FROM sessions WHERE user_id=(SELECT id FROM users WHERE username=?);",
+                    { target });
                 write_log("SUCCESS", "Password changed: " + target);
                 o.str("status", "Password updated");
             } else {
